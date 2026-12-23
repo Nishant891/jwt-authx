@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { sendEmail } from './sendEmail';
 
 interface Activation{
     token: string;
@@ -17,7 +16,7 @@ export interface User {
     password: string;
 }
 
-export const createOTP = async (user : User, setUser : Function, setActivationCode : Function) => {
+export const createOTP = async (user : User, setActivationToken : Function) => {
     
     try {
         const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URI}/verification`, {
@@ -26,37 +25,19 @@ export const createOTP = async (user : User, setUser : Function, setActivationCo
 
         const result: Return = response.data;
         
-        if(!result.success){
-            return {
-                success: result.success,
-                message: result.message,
-            }
-        }
         if(result.payload){
-            const token = result.payload.token;
+            setActivationToken(result.payload.token);
+        }
 
-            const [header, payload, signature] = token.split('.');
-
-            const decodedPayload = Buffer.from(payload, 'base64').toString('utf-8');
-
-            const payloadData = JSON.parse(decodedPayload);
-
-            setUser(payloadData.user);
-
-            setActivationCode(payloadData.activationCode);
-
-            return await sendEmail(payloadData.user.email, payloadData.activationCode);
-        }else{
-            return{
-                success: false,
-                message: "Failed to create code"
-            }
+        return {
+            success: result.success,
+            message: result.message,
         }
 
     } catch (error) {
         return{
             success: false,
-            message: "User already exists"
+            message: axios.isAxiosError(error) && error.response?.data?.message || "Failed to create code"
         }
     }
 }

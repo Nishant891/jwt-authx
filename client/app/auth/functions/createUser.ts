@@ -1,37 +1,28 @@
 import axios from 'axios';
 
-export interface User {
-    username: string;
-    email: string;
-    password: string;
-}
-
 export interface Return {
     success: boolean;
-    accessToken: string,
-    refreshToken: string,
     message: string;
 }
 
-export const createUser = async (user : User,) => {
+export const createUser = async (token : string, code : string) => {
     
     try {
         const response = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URI}/signup`, {
-            ...user
-        });
+            token,
+            code
+        }, { withCredentials: true });
 
         const result: Return = response.data;
 
         return {
             success: result.success,
-            accessToken: result.accessToken,
-            refreshToken: result.refreshToken,
             message: result.message,
         }
     } catch (error) {
         return{
             success: false,
-            message: "User cannot be created"
+            message: axios.isAxiosError(error) && error.response?.data?.message || "User cannot be created"
         }
     }
 }

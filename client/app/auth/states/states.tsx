@@ -1,16 +1,9 @@
 "use client";
-import {atom} from "recoil";
+import {atom} from "jotai";
 
-export const activationCodeState = atom({
-    key: 'activationCode',
-    default: '',
-});
+export const activationTokenState = atom('');
 
 export const userState = atom({
-    key: 'user',
-    default: {
-        username: "",
-        email: "",
-        password: ""
-    },
+    username: "",
+    email: ""
 });

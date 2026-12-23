@@ -17,11 +17,9 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useTransition } from 'react';
 import { useRouter } from "next/navigation";
 import axios, { AxiosResponse } from 'axios';
 import { useState } from 'react';
-import { useCookies } from "react-cookie"
 
 export interface User {
   username?: string;
@@ -30,10 +28,7 @@ export interface User {
 }
 
 export const LoginForm = () => {
-  const [accessTokenCookie, setAccessTokenCookie] = useCookies(["accessTokenCookie"])
-  const [refreshTokenCookie, setRefreshTokenCookie] = useCookies(["refreshTokenCookie"])
   const router = useRouter();
-  const [isPending] = useTransition();
   const form = useForm<z.infer<typeof LoginFormSchema>>({
     resolver: zodResolver(LoginFormSchema),
     defaultValues: {
@@ -41,34 +36,24 @@ export const LoginForm = () => {
       password: ""
     },
   })
+  const isPending = form.formState.isSubmitting;
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
   const handleSubmit = async (values : User) => {
-    const response : AxiosResponse = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URI}/login`, {
-        ...values
-    });
-    if(response.data){
-      if (response.data.success) {
-        setAccessTokenCookie("accessTokenCookie", response.data.accessToken, {
-          path: "/",
-          maxAge: 3600, // Expires after 1hr
-          sameSite: "strict"
-        });
-        setRefreshTokenCookie("refreshTokenCookie", response.data.refreshToken, {
-          path: "/",
-          maxAge: 7200, // Expires after 2hr
-          sameSite: "strict"
-        });
-        setSuccessMessage(response.data.message);    
-        router.push("/");
-      } else {
-        setErrorMessage(response.data.message);
-      }
+    try {
+      const response : AxiosResponse = await axios.post(`${process.env.NEXT_PUBLIC_BACKEND_URI}/login`, {
+          ...values
+      }, { withCredentials: true });
+      setErrorMessage("");
+      setSuccessMessage(response.data.message);
+      router.push("/");
+    } catch (error) {
+      setErrorMessage(axios.isAxiosError(error) && error.response?.data?.message || "Unable to login");
     }
   }
   const onSubmit = (values : z.infer<typeof LoginFormSchema>) => {
-    handleSubmit(values);
+    return handleSubmit(values);
   }
   return (
     <CardWrapper 
@@ -100,7 +85,7 @@ export const LoginForm = () => {
             <FormItem>
               <FormLabel>Password</FormLabel>
               <FormControl>
-                <Input disabled={isPending} className='w-full sm:w-[22rem]' placeholder="Your password.." {...field} />
+                <Input disabled={isPending} className='w-full sm:w-[22rem]' type="password" placeholder="Your password.." {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>

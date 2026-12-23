@@ -24,4 +24,9 @@ export const HandleError = (error: CustomError) => {
       message: error.message
     }
   }
+
+  return {
+    success: false,
+    message: "Something went wrong"
+  };
 };

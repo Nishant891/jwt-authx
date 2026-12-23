@@ -3,7 +3,7 @@
 import * as z from "zod";
 
 export const VerificationFormSchema = z.object({
-  code: z.string().max(4, {message: "OTP is 4 digit number"}),
+  code: z.string().length(6, {message: "OTP is 6 digit number"}),
 });
 
 export const LoginFormSchema = z.object({

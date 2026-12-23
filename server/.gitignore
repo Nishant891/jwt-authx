@@ -10,6 +10,8 @@ vendor/
 # Python virtual environment
 venv/
 env/
+.env
+.env.local
 
 # Temporary/Build files
 *.log

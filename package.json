@@ -1,6 +1,6 @@
 {
   "name": "jwt-authx",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "Complete JWT-based OAuth system with client and server components, featuring OTP verification via Resend and MongoDB as the database. This package provides a robust authentication and authorization framework with built-in Two-Factor Authentication (2FA) support, making it secure, scalable, and easy to integrate into modern applications.",
   "main": "lib/index.js",
   "files": [
@@ -8,7 +8,11 @@
     "client/**/*",
     "server/**/*",
     "README.md",
-    ".env.example"
+    ".env.example",
+    "!**/.env",
+    "!**/.env.local",
+    "!**/node_modules/**",
+    "!client/.next/**"
   ],
   "scripts": {},
   "keywords": ["oauth", "authentication", "nextjs", "express"],

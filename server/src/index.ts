@@ -1,4 +1,4 @@
-import express from "express";
+import express, { NextFunction, Request, Response } from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import dotenv from 'dotenv';
@@ -7,7 +7,13 @@ import {router} from "../route/router"
 
 dotenv.config();
 
+if (!process.env.ACTIVATION_SECRET) {
+    throw new Error("ACTIVATION_SECRET is required");
+}
+
 const app = express();
+
+app.set("trust proxy", Number(process.env.TRUST_PROXY) || 0);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -25,9 +31,18 @@ app.use(cors(corsOptions));
 
 app.use(router);
 
-const PORT = process.env.PORT || "";
+app.use((err: any, req: Request, res: Response, next: NextFunction) => {
+    const status = err.status || 500;
+    res.status(status).json({
+        success: false,
+        message: status < 500 ? "Invalid request" : "Something went wrong"
+    });
+});
 
-app.listen(PORT, () => {
-    console.log(`Authx is online on ${PORT}`);
-    connectDB();
+const PORT = process.env.PORT || 8000;
+
+connectDB().then(() => {
+    app.listen(PORT, () => {
+        console.log(`Authx is online on ${PORT}`);
+    });
 });

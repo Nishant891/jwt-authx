@@ -1,7 +1,7 @@
 import { Schema, model } from "mongoose";
 import { isEmail } from 'validator';
 
-const PasswordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[~`!@#$%^&*()\-_=+\\|[\]{};:'",<.>/?]).{6,}$/;
+export const PasswordRegex = /^(?=.*[A-Z])(?=.*[a-z])(?=.*\d)(?=.*[~`!@#$%^&*()\-_=+\\|[\]{};:'",<.>/?]).{6,}$/;
 
 const UserSchema = new Schema({
   username: {
@@ -11,22 +11,17 @@ const UserSchema = new Schema({
   email: {
     type: String,
     required: [true, "Email is required"],
-    unique: [true, "User already exists"],
+    unique: true,
+    lowercase: true,
+    trim: true,
     validate: {
-      validator: isEmail,
+      validator: (v: string) => isEmail(v),
       message: 'Invalid email address'
     }
   },
   password: {
     type: String,
     required: [true, "Password is required"],
-    validate: {
-      validator: function (v: string) {
-        return PasswordRegex.test(v);
-      },
-      message: (props: { value: any }) =>
-        `${props.value} is not a valid password!`,
-    }
   },
   refreshToken: {
     type: String,

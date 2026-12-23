@@ -2,7 +2,6 @@ import type { Metadata } from 'next'
 import { Inter } from 'next/font/google'
 import './globals.css'
 import { Toaster } from '@/components/ui/toaster'
-import RecoilRootWrapper from "@/app/RecoilWrapper";
 
 const inter = Inter({ subsets: ['latin'] })
 
@@ -19,10 +18,8 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className={`bg-gray-50 text-gray-950 p-2 flex justify-center items-center ${inter.className}`}>
-          <RecoilRootWrapper>
-            {children}
-            <Toaster/>
-          </RecoilRootWrapper>
+          {children}
+          <Toaster/>
       </body>
     </html>
   )

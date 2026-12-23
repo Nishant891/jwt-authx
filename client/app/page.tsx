@@ -10,17 +10,24 @@ import {
   CardTitle,
 } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
-import { useRecoilValue } from "recoil"
+import { useAtom } from "jotai"
 import { userState } from "./auth/states/states"
 import { useRouter } from "next/navigation"
 import { logoutUser } from "./auth/functions/logoutUser"
-import axios from "axios"
+import { checkCookies } from "./auth/functions/checkCookies"
 
-axios.defaults.withCredentials = true;
-
-export const Home = () => {
+const Home = () => {
   const router = useRouter();
-  const user = useRecoilValue(userState);
+  const [user, setUser] = useAtom(userState);
+
+  const loadUser = async () => {
+    const result = await checkCookies();
+    setUser(result || { username: "", email: "" });
+  }
+
+  React.useEffect(() => {
+    loadUser();
+  }, []);
 
   const handleSignupClick = () => {
     router.push("/auth/signup");
@@ -29,8 +36,8 @@ export const Home = () => {
     router.push("/auth/login");
   }
   const handleLogoutClick = async () => {
-    const result = await logoutUser();
-    console.log(result);
+    await logoutUser();
+    await loadUser();
   }
   return (
     <Card className="w-[350px]">

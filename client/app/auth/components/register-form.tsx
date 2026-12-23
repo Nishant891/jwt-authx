@@ -17,19 +17,16 @@ import {
 } from "@/components/ui/form";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { useTransition } from "react";
 import { createOTP } from "../functions/createOTP";
 import { useRouter } from "next/navigation";
-import { useSetRecoilState } from 'recoil';
-import { activationCodeState, userState } from '../states/states';
+import { useSetAtom } from 'jotai';
+import { activationTokenState } from '../states/states';
 
 export const RegisterForm = () => {
   const router = useRouter();
-  const [isPending] = useTransition();
   const [errorMessage, setErrorMessage] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-  const setActivationCode = useSetRecoilState(activationCodeState);
-  const setUser = useSetRecoilState(userState);
+  const setActivationToken = useSetAtom(activationTokenState);
   const form = useForm<z.infer<typeof RegisterFormSchema>>({
     resolver: zodResolver(RegisterFormSchema),
     defaultValues: {
@@ -38,10 +35,12 @@ export const RegisterForm = () => {
       password: "",
     },
   });
+  const isPending = form.formState.isSubmitting;
   const onSubmit = async (values: z.infer<typeof RegisterFormSchema>) => {
-    const result = await createOTP(values, setUser, setActivationCode);
+    const result = await createOTP(values, setActivationToken);
     if(result){
       if (result.success) {
+        setErrorMessage("");
         setSuccessMessage(result.message);
         router.push("/auth/verification");
       } else {
@@ -105,6 +104,7 @@ export const RegisterForm = () => {
                   <Input
                     disabled={isPending}
                     className="w-full sm:w-[22rem]"
+                    type="password"
                     placeholder="Select a password.."
                     {...field}
                   />
