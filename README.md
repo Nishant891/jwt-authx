@@ -18,36 +18,31 @@ Complete JWT-based OAuth system with client and server components, featuring OTP
 
 ```bash
 npm install jwt-authx
-```
 
 ## Quick Setup
 
-## 1. Copy the client (Next.js) and server (Express)
+## 1. Copy the environment template
 
 ```bash
-cp -r node_modules/jwt-authx/client ./client
-cp -r node_modules/jwt-authx/server ./server
+cp node_modules/jwt-authx/.env.example .env
 ```
 
-## 2. Set the environment variables
+Then fill in your environment variables in `.env`.
+
+## 2. For the Client (Next.js)
+
+Copy the client code to your project or use it as reference:
 
 ```bash
-cp client/.env.example client/.env
-cp server/.env.example server/.env
+mkdir -p client && cp -r node_modules/jwt-authx/client/* ./client
 ```
 
-Then fill in both files. `node_modules/jwt-authx/.env.example` has example values.
+## 3. For the Server (Express)
 
-## 3. Run both
-
-In one terminal:
+Copy the server code to your project or use it as reference:
 
 ```bash
-cd server && npm install && npm run dev
+mkdir -p server && cp -r node_modules/jwt-authx/server/* ./server
 ```
 
-In another terminal:
 
-```bash
-cd client && npm install && npm run dev
-```

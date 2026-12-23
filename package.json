@@ -15,11 +15,16 @@
     "!client/.next/**"
   ],
   "scripts": {},
-  "keywords": ["oauth", "authentication", "nextjs", "express"],
+  "keywords": [
+    "oauth",
+    "authentication",
+    "nextjs",
+    "express"
+  ],
   "author": "Nishant Sharma",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Nishant891/authx"
+    "url": "git+https://github.com/Nishant891/authx.git"
   }
 }
